@@ -124,11 +124,11 @@ async function bootPlugin(home) {
   ctx.provide('sessions', { get() {} })
   ctx.provide('agents', { get() {} })
   const revealedPaths = []
-  ctx.provide('sessionController', {
-    canOpenWorkspacePath() {
+  ctx.provide('desktopFiles', {
+    canOpen() {
       return true
     },
-    async openWorkspacePath(request, signal) {
+    async open(request, signal) {
       signal?.throwIfAborted?.()
       revealedPaths.push(request)
       return { opened: true }
@@ -216,7 +216,8 @@ function createResponse() {
  */
 async function call(routes, name, input) {
   const response = createResponse()
-  await routes.get(`/plugins/dsh-session-trash/api/${name}`).handler(createRequest(input), response)
+  const peer = { principal: { kind: 'owner' } }
+  await routes.get(`/plugins/dsh-session-trash/api/${name}`).handler(createRequest(input), response, peer)
   return { status: response.status, body: response.body === '' ? null : JSON.parse(response.body) }
 }
 

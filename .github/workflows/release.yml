@@ -36,9 +36,9 @@ jobs:
       # not a registry auth token.
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24.22.3
           cache: pnpm
-      # Trusted Publishing needs npm >= 11.5.1; the npm bundled with Node 22 is
+      # Trusted Publishing needs npm >= 11.5.1; Node 24's bundled npm may be
       # older and reports ENEEDAUTH instead of exchanging the OIDC token.
       - name: use a trusted-publishing capable npm
         run: npm install --global npm@11
@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$CLI_DIR"
           cd "$CLI_DIR"
           printf '{"name":"dsh-e2e-runtime","private":true}\n' > package.json
-          pnpm add @deepseek-ai/dsh@0.2.2-rc.5
+          pnpm add @deepseek-ai/dsh@0.3.0-rc.4
       - name: e2e against the npm-installed dsh web host
         shell: bash
         env:

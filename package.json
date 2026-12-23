@@ -1,6 +1,6 @@
 {
   "name": "@wangxiaocuo/dsh-session-trash",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "description": "Session trash for DeepSeek Harness: move cold sessions out of the sidebar into a recoverable trash, restore them within the retention window, or delete the logs permanently.",
   "license": "MIT",
   "author": "wangxiaocuo",
@@ -24,7 +24,7 @@
   "type": "module",
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.2-rc.1 <0.2.3-0"
+    "dsh": ">=0.2.2-rc.1 <0.2.3-0 || >=0.3.0-rc.4 <0.4.0-0"
   },
   "exports": {
     ".": "./index.js",
@@ -53,11 +53,11 @@
     "test:dom": "node --test test/client-dom.test.js"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-home-paths": "0.2.2-rc.5",
-    "@deepseek-ai/schemastery": "3.19.0"
+    "@deepseek-ai/dsh-home-paths": "0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "3.20.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/cordis": "4.2.1",
     "@types/node": "20.19.43",
     "jsdom": "27.4.0",
     "react": "19.3.1",

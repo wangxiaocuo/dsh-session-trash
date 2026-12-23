@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-23
+
+### Changed
+
+- 适配 DSH 0.3.0-rc.4：原生文件管理操作改走 `desktopFiles` 服务（`desktopFiles.canOpen` / `desktopFiles.open`），并保留 0.2.2 的 `sessionController` 回退。
+- 缓存标题改读 `sessionProjections.getProjectionsFromCache`（DSH 0.3.0 移除了 `sessionProjectionCache.cachedSnapshot`），并保留 0.2.2 的回退。
+- Web API 路由声明 `auth: 'required'`，直接使用 WebServer 传入的已准入 Peer 校验 owner 身份；DSH 0.3.0 移除了 `connection.requestRejection`，0.2.2 的 `connection.admit` 流程保留为回退。
+- `engines.dsh` 扩为 `>=0.2.2-rc.1 <0.2.3-0 || >=0.3.0-rc.4 <0.4.0-0`，继续支持 0.2.2 系列并新增 0.3.0-rc.4 起的 0.3.x 系列。
+- 依赖升级：`@deepseek-ai/dsh-home-paths` 升到 0.3.0-rc.4、`@deepseek-ai/schemastery` 升到 3.20.1、开发依赖 `@deepseek-ai/cordis` 升到 4.2.1。CI 和 release 的 Node 要求改为 24.22.3（Ubuntu 另测 26.13.1），DSH 运行时固定到 0.3.0-rc.4。
+
+### Tests
+
+- 用 0.3.0-rc.4 和 0.2.2-rc.5 两个真实 `dsh web` Host 跑通完整端到端回归（17 组特性）。
+- 单元测试覆盖 0.3.0 的 Peer 授权、`desktopFiles` 揭示、`sessionProjections` 标题缓存，以及对应的 0.2.2 回退路径。
+
 ## [0.8.6] - 2026-11-24
 
 ### Changed

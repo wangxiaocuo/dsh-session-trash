@@ -53,11 +53,12 @@ function createRequest({ method = 'POST', headers = {}, body = '' } = {}) {
 /**
  * Build one API instance over fakes.
  *
- * @param {{ rejection?: number, admission?: object, trash?: Function, restore?: Function, purge?: Function, purgeAll?: Function, forget?: Function, reveal?: Function, rebuild?: Function, state?: Function, cleanup?: Function, cleanupDiagnostics?: object }} [options] behaviour overrides.
- * @returns {{ call: Function, calls: unknown[], routes: Map<string, Function>, pageOpens: number[] }} the call helper and captured API pieces.
+ * @param {{ rejection?: number, admission?: object, peer?: object, trash?: Function, restore?: Function, purge?: Function, purgeAll?: Function, forget?: Function, reveal?: Function, rebuild?: Function, state?: Function, cleanup?: Function, cleanupDiagnostics?: object }} [options] behaviour overrides.
+ * @returns {{ call: Function, calls: unknown[], routes: Map<string, Function>, routeDefs: Map<string, object>, pageOpens: number[] }} the call helper and captured API pieces.
  */
 function createApi(options = {}) {
   const routes = new Map()
+  const routeDefs = new Map()
   const calls = []
   
   const ctx = {
@@ -72,6 +73,7 @@ function createApi(options = {}) {
     webServer: {
       register(route) {
         routes.set(route.path, route.handler)
+        routeDefs.set(route.path, route)
         return () => routes.delete(route.path)
       },
     },
@@ -188,11 +190,12 @@ function createApi(options = {}) {
   return {
     calls,
     routes,
+    routeDefs,
     async call(pathname, { method = 'POST', headers = {}, body = '' } = {}) {
       const handler = routes.get(`${API_PREFIX}/${pathname}`)
       assert.ok(handler !== undefined, `route ${pathname} registered`)
       const response = createResponse()
-      await handler(createRequest({ method, headers, body }), response)
+      await handler(createRequest({ method, headers, body }), response, options.peer)
       let parsed = null
       try {
         parsed = response.body === '' ? null : JSON.parse(response.body)
@@ -601,4 +604,22 @@ test('POST /preflight forwards a refusal verdict unchanged', async () => {
   })
   assert.equal(result.status, 200)
   assert.deepEqual(result.body, refusal)
+})
+
+test('a WebServer-admitted owner Peer authorizes the route on DSH 0.3.0', async () => {
+  const api = createApi({ peer: { principal: { kind: 'owner' } } })
+  const result = await api.call('state', { method: 'GET', headers: { host: '127.0.0.1:3080' } })
+  assert.equal(result.status, 200)
+  assert.equal(result.body.version, 1)
+  assert.equal(api.routeDefs.get(`${API_PREFIX}/state`).auth, 'required')
+})
+
+test('a non-owner admitted Peer cannot use the trash API', async () => {
+  const api = createApi({ peer: { principal: { kind: 'guest' } } })
+  const result = await api.call('trash', {
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ sessionId: 'session-a' }),
+  })
+  assert.equal(result.status, 403)
+  assert.deepEqual(api.calls, [])
 })

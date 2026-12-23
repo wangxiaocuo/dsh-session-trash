@@ -250,6 +250,8 @@ export function createFakeWorkspaceRegistry() {
  *   titles?: Map<string, string>,
  *   titleApi?: 'snapshot' | 'string' | 'snapshots' | 'throwing' | 'none',
  *   cachedTitles?: Map<string, string>,
+ *   sessionProjections?: boolean,
+ *   desktopFiles?: boolean,
  *   projectionCache?: boolean,
  *   canOpenPath?: boolean,
  *   revealError?: Error,
@@ -304,19 +306,50 @@ export async function createHarness(options = {}) {
         }
       })
   }
+  /**
+   * @param {any} header session header.
+   * @param {string[]} keys requested projection keys.
+   * @returns {object | undefined} the cached block.
+   */
+  const cachedBlock = (header, keys) => {
+    if (!Array.isArray(keys) || !keys.includes('title')) return undefined
+    const title = cachedTitles.get(header?.id)
+    return typeof title === 'string' && title !== '' ? { asOfSeq: 0, values: { title } } : undefined
+  }
+  const sessionProjections = {
+    /**
+     * DSH 0.3.0 zero-I/O cached projection read.
+     * @param {any} header session header.
+     * @param {string[]} keys requested projection keys.
+     * @returns {object | undefined} the cached block.
+     */
+    getProjectionsFromCache(header, keys) {
+      return cachedBlock(header, keys)
+    },
+  }
   const projectionCache = {
     /**
+     * DSH 0.2.2 cached projection read facade.
      * @param {any} header session header.
      * @param {string[]} keys requested projection keys.
      * @returns {object | undefined} the cached block.
      */
     cachedSnapshot(header, keys) {
-      if (!Array.isArray(keys) || !keys.includes('title')) return undefined
-      const title = cachedTitles.get(header?.id)
-      return typeof title === 'string' && title !== '' ? { asOfSeq: 0, values: { title } } : undefined
+      return cachedBlock(header, keys)
     },
   }
   const revealed = []
+  const desktopFiles = {
+    canOpen() {
+      return options.canOpenPath ?? true
+    },
+    async open(request, signal) {
+      signal?.throwIfAborted?.()
+      if (options.revealError !== undefined) throw options.revealError
+      revealed.push(request)
+      return { opened: true }
+    },
+  }
   const sessionController = {
     canOpenWorkspacePath() {
       return options.canOpenPath ?? true
@@ -331,6 +364,8 @@ export async function createHarness(options = {}) {
   const services = new Map([
     ['sessionQuery', sessionQuery],
     ['workspaceRegistry', workspaces],
+    ...(options.sessionProjections === false ? [] : [['sessionProjections', sessionProjections]]),
+    ...(options.desktopFiles === false ? [] : [['desktopFiles', desktopFiles]]),
     ...(options.sessionController === false ? [] : [['sessionController', sessionController]]),
     ...(options.projectionCache === false ? [] : [['sessionProjectionCache', projectionCache]]),
   ])

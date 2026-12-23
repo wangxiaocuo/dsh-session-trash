@@ -278,7 +278,7 @@ test('an unknown restore mode is rejected without moving anything', async () => 
   await harness.dispose()
 })
 
-test('reveal opens the original workspace through the session controller', async () => {
+test('reveal opens the original workspace through the desktopFiles service', async () => {
   const harness = await createHarness()
   const project = path.join(harness.root, 'project')
   await fs.mkdir(project)
@@ -292,7 +292,7 @@ test('reveal opens the original workspace through the session controller', async
   await assert.rejects(harness.service.reveal('session-a'), trashCode('WORKSPACE_MISSING'))
   await harness.dispose()
 
-  const withoutController = await createHarness({ sessionController: false })
+  const withoutController = await createHarness({ sessionController: false, desktopFiles: false })
   const otherProject = path.join(withoutController.root, 'project')
   await fs.mkdir(otherProject)
   await withoutController.addSession({ id: 'session-b', cwd: otherProject, title: 'B' })
@@ -307,6 +307,18 @@ test('reveal opens the original workspace through the session controller', async
   await failing.service.trash('session-c')
   await assert.rejects(failing.service.reveal('session-c'), trashCode('REVEAL_FAILED'))
   await failing.dispose()
+})
+
+test('reveal keeps the DSH 0.2.2 sessionController fallback', async () => {
+  const harness = await createHarness({ desktopFiles: false })
+  const project = path.join(harness.root, 'project')
+  await fs.mkdir(project)
+  await harness.addSession({ id: 'session-a', cwd: project, title: 'A' })
+  await harness.service.trash('session-a')
+  const result = await harness.service.reveal('session-a')
+  assert.equal(result.path, project)
+  assert.deepEqual(harness.revealed, [{ path: project, action: 'reveal' }])
+  await harness.dispose()
 })
 
 test('reconcile imports orphaned objects and marks vanished ones missing', async () => {

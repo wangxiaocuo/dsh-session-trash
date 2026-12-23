@@ -1,7 +1,8 @@
 # Unit tests, host smoke test, coverage, and package contents.
 #
-# Windows runs on Node 22 only: it is the smallest useful cross-platform signal,
-# while Ubuntu keeps the Node 20/22 compatibility matrix. Platform-specific
+# DSH 0.3.0 requires Node 24.22.3 or newer in the 24.x line, or Node 26.13.1
+# or newer. Windows runs the older supported line: it is the smallest useful
+# cross-platform signal, while Ubuntu also covers 26.13.1. Platform-specific
 # cases (POSIX permission bits, symbolic links) either inject a seam or skip
 # with an explicit reason on Windows.
 #
@@ -30,11 +31,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            node: 20
+            node: 24.22.3
           - os: ubuntu-24.04
-            node: 22
+            node: 26.13.1
           - os: windows-latest
-            node: 22
+            node: 24.22.3
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -76,7 +77,7 @@ jobs:
           version: 9
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: install the DSH runtime
@@ -86,7 +87,7 @@ jobs:
           mkdir -p "$CLI_DIR"
           cd "$CLI_DIR"
           printf '{"name":"dsh-e2e-runtime","private":true}\n' > package.json
-          pnpm add @deepseek-ai/dsh@0.2.2-rc.5
+          pnpm add @deepseek-ai/dsh@0.3.0-rc.4
       - name: verify the installed dsh runtime
         shell: bash
         env:
@@ -113,7 +114,7 @@ jobs:
           exit 0
 
   coverage:
-    name: coverage (node 22)
+    name: coverage (node 24.22.3)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -122,7 +123,7 @@ jobs:
           version: 9
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: coverage over lib (thresholds)
@@ -143,7 +144,7 @@ jobs:
           version: 9
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: npm pack --dry-run

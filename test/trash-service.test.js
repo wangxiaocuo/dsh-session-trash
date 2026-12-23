@@ -1284,6 +1284,21 @@ test('trash falls back to the cached title projection when the log fold fails', 
   await harness.dispose()
 })
 
+test('trash keeps the DSH 0.2.2 projection-cache read fallback', async () => {
+  const harness = await createHarness({
+    titleApi: 'throwing',
+    sessionProjections: false,
+    cachedTitles: new Map([['session-a', 'Legacy cached title']]),
+  })
+  const project = path.join(harness.root, 'project')
+  await fs.mkdir(project)
+  await harness.addSession({ id: 'session-a', cwd: project, title: 'Unreadable log title' })
+
+  const entry = await harness.service.trash('session-a')
+  assert.equal(entry.title, 'Legacy cached title')
+  await harness.dispose()
+})
+
 test('state entries expose the original workspace title and every member title', async () => {
   const harness = await createHarness()
   const project = path.join(harness.root, 'project')

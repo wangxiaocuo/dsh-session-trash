@@ -15,6 +15,8 @@ declare module '@deepseek-ai/cordis' {
     sessionQuery?: any
     workspaceRegistry?: any
     sessionController?: any
+    desktopFiles?: any
+    sessionProjections?: any
     sessions?: any
     agents?: any
     webServer?: any
